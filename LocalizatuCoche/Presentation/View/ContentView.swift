@@ -7,7 +7,7 @@ import RevenueCatUI
 @available(iOS 16.0, *)
 struct ContentView: View {
     
-    @StateObject private var viewModel = ParkingViewModel()
+    @ObservedObject var viewModel: ParkingViewModel
     @StateObject private var locationManager = LocationManager.shared
     @State private var showMap = false
     @State private var parkingNote: String = ""
@@ -572,7 +572,7 @@ extension ContentView {
 
 #Preview {
     if #available(iOS 16.0, *) {
-        ContentView()
+        ContentView(viewModel: ParkingViewModel())
     }
 }
 

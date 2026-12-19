@@ -16,7 +16,7 @@ struct MainTabView: View {
 
     var body: some View {
         TabView(selection: $selectedTab) {
-            ContentView()
+            ContentView(viewModel: parkingViewModel)
                 .tabItem {
                     Label("Inicio".localized, systemImage: "car.fill")
                 }

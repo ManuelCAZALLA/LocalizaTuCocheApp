@@ -2102,6 +2102,9 @@
         }
       }
     },
+    "Descargar en App Store" : {
+
+    },
     "distance" : {
       "localizations" : {
         "ar" : {
@@ -5322,6 +5325,9 @@
           }
         }
       }
+    },
+    "Otras apps de este desarrollador" : {
+
     },
     "parking_duration" : {
       "extractionState" : "manual",

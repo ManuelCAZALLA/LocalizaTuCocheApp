@@ -181,6 +181,31 @@ struct SettingView: View {
                         )
                     }
                     .padding(.horizontal)
+
+                    // Otras apps del desarrollador
+                    VStack(spacing: 16) {
+                        Text("Otras apps de este desarrollador")
+                            .font(.headline)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .padding(.horizontal)
+
+                        VStack(spacing: 12) {
+                            developerAppCard(
+                                iconName: "RememberAppsIcon",
+                                title: "Recuerda: tus trámites y avisos",
+                                subtitle: "Documentos, fechas importantes y recordatorios",
+                                url: "https://apps.apple.com/es/app/recuerda-tus-tr%C3%A1mites-avisos/id6806363470"
+                            )
+
+                            developerAppCard(
+                                iconName: "PresupuestAppIcon",
+                                title: "Presupuestos para autónomos",
+                                subtitle: "Crea y comparte presupuestos profesionales en PDF",
+                                url: "https://apps.apple.com/es/app/presupuestos-para-aut%C3%B3nomos/id6834888121"
+                            )
+                        }
+                    }
+                    .padding(.horizontal)
                     
                     // Acerca de
                     VStack(spacing: 16) {
@@ -258,6 +283,59 @@ struct SettingView: View {
         } catch {
             print("❌ Error fetching customer info: \(error)")
         }
+    }
+
+    private func developerAppCard(iconName: String, title: String, subtitle: String, url: String) -> some View {
+        Button {
+            guard let storeURL = URL(string: url) else { return }
+            UIApplication.shared.open(storeURL)
+        } label: {
+            HStack(spacing: 14) {
+                Image(iconName)
+                    .resizable()
+                    .scaledToFill()
+                    .frame(width: 60, height: 60)
+                    .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                    .overlay {
+                        RoundedRectangle(cornerRadius: 14, style: .continuous)
+                            .strokeBorder(Color.primary.opacity(0.06), lineWidth: 1)
+                    }
+                    .shadow(color: .black.opacity(0.12), radius: 5, x: 0, y: 3)
+
+                VStack(alignment: .leading, spacing: 5) {
+                    Text(title)
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundColor(.primary)
+                        .multilineTextAlignment(.leading)
+
+                    Text(subtitle)
+                        .font(.caption)
+                        .foregroundColor(.secondary)
+                        .multilineTextAlignment(.leading)
+                        .lineLimit(2)
+
+                    HStack(spacing: 4) {
+                        Text("Descargar en App Store")
+                        Image(systemName: "arrow.up.right")
+                    }
+                    .font(.caption2.weight(.semibold))
+                    .foregroundColor(Color("AccentColor"))
+                    .padding(.top, 2)
+                }
+
+                Spacer(minLength: 0)
+            }
+            .padding(14)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(Color(.secondarySystemGroupedBackground))
+            .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+            .overlay {
+                RoundedRectangle(cornerRadius: 18, style: .continuous)
+                    .strokeBorder(Color.primary.opacity(0.05), lineWidth: 1)
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
     }
 }
 

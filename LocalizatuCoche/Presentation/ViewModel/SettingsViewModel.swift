@@ -11,7 +11,7 @@ class SettingsViewModel: ObservableObject {
     
     // MARK: - App Info
     var appVersion: String {
-        Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0.1"
+        Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.11"
     }
     
     // MARK: - URLs y datos de soporte

@@ -12,7 +12,7 @@ struct LaunchView: View {
             
             Group {
                 if viewModel.isAuthorized {
-                    ContentView()
+                    ContentView(viewModel: ParkingViewModel())
                 } else {
                     VStack(spacing: 28) {
                         

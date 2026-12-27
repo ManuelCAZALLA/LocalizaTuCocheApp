@@ -83,9 +83,10 @@ final class ParkingViewModel: NSObject, ObservableObject {
             date: parking.date,
             placeName: parking.placeName,
             note: note,
+            photoData: parking.photoData,
             id: parking.id
         )
-        ParkingStorage.shared.save(parking)
+        ParkingStorage.shared.update(parking)
         lastParking = parking
     }
 
@@ -100,7 +101,7 @@ final class ParkingViewModel: NSObject, ObservableObject {
             photoData: photoData,
             id: parking.id
         )
-        ParkingStorage.shared.save(parking)
+        ParkingStorage.shared.update(parking)
         lastParking = parking
     }
 }

@@ -25,13 +25,22 @@ final class ParkingStorage {
 
     // MARK: - Last parking 
     func save(_ parking: ParkingLocation) {
+        saveLast(parking)
+        appendToHistory(parking)
+    }
+
+    func update(_ parking: ParkingLocation) {
+        saveLast(parking)
+        updateInHistory(parking)
+    }
+
+    private func saveLast(_ parking: ParkingLocation) {
         do {
             let data = try JSONEncoder().encode(parking)
             try writeProtectedData(data, to: lastURL)
         } catch {
             print("❌ Error guardando parking: \(error)")
         }
-        appendToHistory(parking)
     }
 
     func load() -> ParkingLocation? {
@@ -65,6 +74,13 @@ final class ParkingStorage {
         if !isProUser, items.count > freeHistoryLimit {
             items = Array(items.prefix(freeHistoryLimit))
         }
+        saveHistory(items)
+    }
+
+    private func updateInHistory(_ parking: ParkingLocation) {
+        var items = loadHistory()
+        guard let index = items.firstIndex(where: { $0.id == parking.id }) else { return }
+        items[index] = parking
         saveHistory(items)
     }
 

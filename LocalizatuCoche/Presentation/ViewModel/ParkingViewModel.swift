@@ -3,6 +3,10 @@ import CoreLocation
 import Combine
 import AVFoundation
 
+extension Notification.Name {
+    static let parkingSavedFromShortcut = Notification.Name("parkingSavedFromShortcut")
+}
+
 final class ParkingViewModel: NSObject, ObservableObject {
     @Published var lastParking: ParkingLocation?
     @Published var userLocation: CLLocationCoordinate2D?
@@ -13,16 +17,28 @@ final class ParkingViewModel: NSObject, ObservableObject {
     private let locationManager = CLLocationManager()
     private let speechSynthesizer = AVSpeechSynthesizer()
     private var lastGeocodeDate: Date? = nil
+    private var cancellables = Set<AnyCancellable>()
     
     override init() {
         super.init()
         locationManager.delegate = self
         authorizationStatus = locationManager.authorizationStatus
         loadParkingLocation()
+        observeShortcutSaves()
         
         if authorizationStatus == .authorizedWhenInUse || authorizationStatus == .authorizedAlways {
             locationManager.startUpdatingLocation()
         }
+    }
+    
+    private func observeShortcutSaves() {
+        NotificationCenter.default.publisher(for: .parkingSavedFromShortcut)
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] _ in
+                guard let latest = ParkingStorage.shared.load() else { return }
+                self?.lastParking = latest
+            }
+            .store(in: &cancellables)
     }
     
     func requestLocation() {

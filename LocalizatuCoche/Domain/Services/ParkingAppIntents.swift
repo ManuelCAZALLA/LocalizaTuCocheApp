@@ -29,6 +29,7 @@ struct SaveParkingShortcutIntent: AppIntent {
 
     static var openAppWhenRun: Bool { false }
 
+    @MainActor
     func perform() async throws -> some IntentResult & ProvidesDialog {
         guard ProSubscription.isPro else {
             throw ParkingIntentFailure.proRequired
@@ -52,6 +53,7 @@ struct SaveParkingShortcutIntent: AppIntent {
             photoData: nil
         )
         ParkingStorage.shared.save(parking)
+        NotificationCenter.default.post(name: .parkingSavedFromShortcut, object: nil)
 
         let dialog = IntentDialog(stringLiteral: NSLocalizedString("intent_success_saved", comment: ""))
         return .result(dialog: dialog)

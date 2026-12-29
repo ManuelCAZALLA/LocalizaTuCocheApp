@@ -66,7 +66,7 @@ class NotificationDelegate: NSObject, UNUserNotificationCenterDelegate {
     func userNotificationCenter(_ center: UNUserNotificationCenter,
                                 didReceive response: UNNotificationResponse,
                                 withCompletionHandler completionHandler: @escaping () -> Void) {
-        if response.notification.request.identifier.contains("meterReminder") {
+        if ["preEndAlert", "finalAlert"].contains(response.notification.request.identifier) {
             DispatchQueue.main.async {
                 self.appState?.openParkingFromNotification = true
             }

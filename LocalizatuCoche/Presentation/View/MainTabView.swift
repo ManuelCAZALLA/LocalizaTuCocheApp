@@ -73,6 +73,11 @@ struct MainTabView: View {
         }) {
             PaywallView(displayCloseButton: true)
         }
+        .onAppear {
+            if openParkingFromNotification {
+                selectedTab = 1
+            }
+        }
         .onChange(of: openParkingFromNotification) { newValue in
             if newValue {
                 selectedTab = 1

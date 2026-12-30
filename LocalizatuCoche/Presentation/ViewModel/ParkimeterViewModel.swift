@@ -15,6 +15,18 @@ final class ParkingMeterViewModel: ObservableObject {
     var onFinalAlert: (() -> Void)?
     
     private let notificationCenter = UNUserNotificationCenter.current()
+    private let defaults = UserDefaults.standard
+    private let endDateKey = "parkingMeterEndDate"
+    private let preEndAlertDateKey = "parkingMeterPreEndAlertDate"
+    
+    var activePreEndAlertMinutes: Int? {
+        guard hasActiveTimer, let endDate, let preEndAlertDate else { return nil }
+        return Int((endDate.timeIntervalSince(preEndAlertDate) / 60).rounded())
+    }
+    
+    init() {
+        restoreState()
+    }
     
     func requestNotificationPermission() {
         notificationCenter.requestAuthorization(options: [.alert, .sound]) { granted, error in
@@ -37,11 +49,42 @@ final class ParkingMeterViewModel: ObservableObject {
         preEndAlertSent = false
         hasActiveTimer = true
         
+        saveState(endDate: endDate, preEndAlertDate: preEndAlertDate)
         scheduleNotifications(endDate: endDate, preEndAlertDate: preEndAlertDate)
-        
+        startTimer()
+    }
+    
+    private func startTimer() {
         timer = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] _ in
             self?.tick()
         }
+    }
+    
+    private func saveState(endDate: Date, preEndAlertDate: Date) {
+        defaults.set(endDate, forKey: endDateKey)
+        defaults.set(preEndAlertDate, forKey: preEndAlertDateKey)
+    }
+    
+    private func clearSavedState() {
+        defaults.removeObject(forKey: endDateKey)
+        defaults.removeObject(forKey: preEndAlertDateKey)
+    }
+    
+    private func restoreState() {
+        let now = Date()
+        guard let savedEndDate = defaults.object(forKey: endDateKey) as? Date,
+              let savedPreEndAlertDate = defaults.object(forKey: preEndAlertDateKey) as? Date,
+              savedEndDate > now else {
+            clearSavedState()
+            return
+        }
+        
+        endDate = savedEndDate
+        preEndAlertDate = savedPreEndAlertDate
+        remainingTime = savedEndDate.timeIntervalSince(now)
+        preEndAlertSent = now >= savedPreEndAlertDate
+        hasActiveTimer = true
+        startTimer()
     }
     
     private func tick() {
@@ -54,6 +97,7 @@ final class ParkingMeterViewModel: ObservableObject {
             timer?.invalidate()
             timer = nil
             hasActiveTimer = false
+            clearSavedState()
             onFinalAlert?()
             return
         }
@@ -74,6 +118,7 @@ final class ParkingMeterViewModel: ObservableObject {
         preEndAlertSent = false
         endDate = nil
         preEndAlertDate = nil
+        clearSavedState()
         
         notificationCenter.removePendingNotificationRequests(withIdentifiers: ["preEndAlert", "finalAlert"])
     }

@@ -69,6 +69,9 @@ struct ParkingMeterView: View {
             clampSelectedMinutesForFreeTier()
             viewModel.requestNotificationPermission()
             setupCallbacks()
+            if let minutes = viewModel.activePreEndAlertMinutes {
+                preEndAlertMinutes = minutes
+            }
             if openParkingFromNotification {
                 activeAlert = .notification
                 openParkingFromNotification = false
